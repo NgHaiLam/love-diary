@@ -5,8 +5,8 @@
 // 3. Vào Project Settings -> API, copy Project URL và anon public key dán vào đây:
 // ============================================================================
 window.LOVE_DIARY_CONFIG = {
-  SUPABASE_URL: "",      // vd: "https://abcdefghijkl.supabase.co"
-  SUPABASE_ANON_KEY: "", // vd: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  SUPABASE_URL: "https://qsabmrzgtwbazjorsftd.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_tJpHbAbc7GBPPl_mHrIRsQ_0dZK5KT_",
 };
 
 // Demo fallback data (hiển thị trước khi bạn điền Supabase URL & Key)
