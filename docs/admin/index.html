@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị — Nhật Ký Tình Yêu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #FDFBF7;
+      color: #2D2424;
+    }
+    .font-serif-title {
+      font-family: 'Lora', serif;
+    }
+    .dropzone-active {
+      border-color: #D9777F !important;
+      background-color: #FBF0F1 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <!-- Mobile Topbar -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#F0EAE1] px-4 h-14 flex items-center justify-between">
+    <a href="#dashboard" data-route="#dashboard" class="flex items-center gap-2 font-serif-title font-semibold text-[#2D2424]">
+      <span class="w-7 h-7 rounded-lg bg-[#FBF0F1] text-[#D9777F] flex items-center justify-center">
+        <i data-lucide="heart" class="w-4 h-4 fill-[#D9777F]/25"></i>
+      </span>
+      <span>Admin Nhật Ký</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <a href="#new" data-route="#new" class="px-3 py-1.5 rounded-lg bg-[#D9777F] text-white text-xs font-medium flex items-center gap-1">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Viết mới</span>
+      </a>
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg border border-[#F0EAE1] text-[#5A4949]">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="hidden lg:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px]">
+    <div class="w-64 h-full bg-white border-r border-[#F0EAE1] p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="font-serif-title font-semibold text-lg">Quản trị</span>
+          <button id="mobile-drawer-close" type="button" class="p-1.5 rounded-lg text-[#7A6868]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <nav class="space-y-1.5" id="mobile-nav-links"></nav>
+      </div>
+      <div class="pt-4 border-t border-[#F0EAE1] space-y-2">
+        <a href="../" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5A4949] hover:bg-[#FDFBF7]">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Xem trang Public</span>
+        </a>
+        <button type="button" class="logout-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#B83B47] hover:bg-[#FFF5F5]">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-white border-r border-[#F0EAE1] p-5 sticky top-0 h-screen">
+    <div>
+      <a href="#dashboard" data-route="#dashboard" class="flex items-center gap-2.5 px-2 py-1.5 mb-7">
+        <span class="w-9 h-9 rounded-xl bg-[#FBF0F1] border border-[#F2D5D8] text-[#D9777F] flex items-center justify-center">
+          <i data-lucide="heart" class="w-4 h-4 fill-[#D9777F]/25"></i>
+        </span>
+        <div>
+          <p class="font-serif-title font-semibold text-base text-[#2D2424] leading-tight">Love Diary</p>
+          <p class="text-[11px] text-[#9A8888]">Supabase Admin</p>
+        </div>
+      </a>
+      <nav class="space-y-1.5" id="desktop-nav-links"></nav>
+    </div>
+
+    <div class="pt-4 border-t border-[#F0EAE1] space-y-2">
+      <div class="px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#F0EAE1]">
+        <p class="text-[11px] text-[#9A8888]">Đang đăng nhập</p>
+        <p id="admin-email-label" class="text-xs font-medium text-[#2D2424] truncate">...</p>
+      </div>
+      <a href="../" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5A4949] hover:bg-[#FDFBF7] hover:text-[#2D2424] transition">
+        <i data-lucide="external-link" class="w-4 h-4 text-[#9A8888]"></i>
+        <span>Xem trang Public</span>
+      </a>
+      <button type="button" class="logout-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#B83B47] hover:bg-[#FFF5F5] transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Đăng xuất</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-5xl w-full mx-auto">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="font-serif-title text-2xl sm:text-3xl font-semibold text-[#2D2424]">Quản lý nhật ký</h1>
+          <p class="text-sm text-[#7A6868] mt-1">Thêm mới, chỉnh sửa hoặc ẩn/hiện các kỷ niệm trên dòng thời gian.</p>
+        </div>
+        <a href="#new" data-route="#new" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D9777F] hover:bg-[#C6636C] text-white text-sm font-medium shadow-sm transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Thêm kỷ niệm mới</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5" id="stats-row"></div>
+
+      <div class="bg-white rounded-2xl border border-[#F0EAE1] shadow-[0_4px_20px_rgba(45,36,36,0.03)] overflow-hidden">
+        <div id="admin-memories-container" class="divide-y divide-[#F0EAE1]"></div>
+      </div>
+    </section>
+
+    <!-- MEMORY EDITOR -->
+    <section id="view-editor" class="hidden space-y-6">
+      <div>
+        <a href="#dashboard" data-route="#dashboard" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#7A6868] hover:text-[#D9777F] mb-2">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Quay lại danh sách</span>
+        </a>
+        <h1 id="editor-heading" class="font-serif-title text-2xl sm:text-3xl font-semibold text-[#2D2424]">Thêm kỷ niệm mới</h1>
+      </div>
+
+      <form id="memory-form" class="space-y-6">
+        <div class="bg-white rounded-2xl border border-[#F0EAE1] p-5 sm:p-7 space-y-5 shadow-[0_4px_20px_rgba(45,36,36,0.03)]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-date" class="block text-sm font-medium text-[#2D2424] mb-1.5">Ngày kỷ niệm *</label>
+              <input id="f-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+            </div>
+            <div>
+              <label for="f-location" class="block text-sm font-medium text-[#2D2424] mb-1.5">Địa điểm</label>
+              <input id="f-location" type="text" placeholder="vd: Đà Lạt, Quán cafe quen..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="f-title" class="block text-sm font-medium text-[#2D2424] mb-1.5">Tiêu đề kỷ niệm *</label>
+            <input id="f-title" type="text" required maxlength="200" placeholder="vd: Chuyến đi biển đầu tiên cùng nhau..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-[#2D2424] mb-2">Tâm trạng *</label>
+            <div id="mood-selector" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="f-story" class="block text-sm font-medium text-[#2D2424]">Câu chuyện *</label>
+              <div class="flex items-center gap-1">
+                <button type="button" data-fmt="bold" class="px-2 py-1 rounded-lg text-xs font-bold border border-[#EAE1D6] text-[#5A4949] hover:bg-[#FDFBF7]">B</button>
+                <button type="button" data-fmt="italic" class="px-2 py-1 rounded-lg text-xs italic border border-[#EAE1D6] text-[#5A4949] hover:bg-[#FDFBF7]">I</button>
+                <button type="button" data-fmt="list" class="px-2 py-1 rounded-lg text-xs border border-[#EAE1D6] text-[#5A4949] hover:bg-[#FDFBF7]">• List</button>
+              </div>
+            </div>
+            <textarea id="f-story" rows="7" required placeholder="Viết lại cảm xúc, những chi tiết nhỏ đáng yêu của ngày hôm đó..." class="w-full px-3.5 py-3 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm leading-relaxed focus:outline-none focus:border-[#D9777F]"></textarea>
+          </div>
+        </div>
+
+        <!-- Media Uploader (Supabase Storage: diary-media) -->
+        <div class="bg-white rounded-2xl border border-[#F0EAE1] p-5 sm:p-7 space-y-4 shadow-[0_4px_20px_rgba(45,36,36,0.03)]">
+          <div>
+            <h2 class="font-serif-title text-lg font-semibold text-[#2D2424]">Ảnh &amp; Video kỷ niệm</h2>
+            <p class="text-xs text-[#7A6868] mt-0.5">Tải lên Supabase Storage (<code class="font-medium">diary-media</code>). Hỗ trợ ảnh (.jpg, .png, .webp) và video (.mp4, .mov, .webm).</p>
+          </div>
+
+          <div id="media-dropzone" class="border-2 border-dashed border-[#E2D6C8] rounded-2xl p-6 text-center bg-[#FDFBF7] hover:border-[#D9777F]/70 transition cursor-pointer">
+            <input id="media-file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm" class="hidden" />
+            <div class="w-11 h-11 mx-auto rounded-xl bg-[#FBF0F1] text-[#D9777F] flex items-center justify-center mb-2.5">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-medium text-[#2D2424]">Kéo thả ảnh/video vào đây hoặc <span class="text-[#D9777F] underline">chọn từ máy</span></p>
+            <p class="text-xs text-[#9A8888] mt-1">Tối đa 50MB mỗi tệp</p>
+          </div>
+
+          <div id="upload-progress-wrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[#7A6868]">
+              <span id="upload-progress-label">Đang tải lên Supabase Storage...</span>
+              <span id="upload-progress-pct">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#F0EAE1] overflow-hidden">
+              <div id="upload-progress-bar" class="h-full bg-[#D9777F] transition-all duration-200" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#F0EAE1] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_4px_20px_rgba(45,36,36,0.03)]">
+          <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <input id="f-published" type="checkbox" checked class="sr-only peer" />
+            <div class="w-11 h-6 bg-[#E5DDD2] rounded-full peer peer-checked:bg-[#D9777F] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            <div>
+              <p class="text-sm font-medium text-[#2D2424]">Hiển thị công khai</p>
+              <p class="text-xs text-[#7A6868]">Tắt để lưu ở chế độ Bản nháp (chỉ Admin thấy).</p>
+            </div>
+          </label>
+
+          <div class="flex items-center gap-2.5">
+            <a href="#dashboard" data-route="#dashboard" class="px-4 py-2.5 rounded-xl border border-[#E8DFD3] text-sm font-medium text-[#5A4949] hover:bg-[#FDFBF7] transition">Hủy</a>
+            <button id="save-memory-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#D9777F] hover:bg-[#C6636C] text-white text-sm font-medium shadow-sm transition inline-flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Lưu kỷ niệm</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="hidden space-y-6">
+      <div>
+        <h1 class="font-serif-title text-2xl sm:text-3xl font-semibold text-[#2D2424]">Cài đặt trang nhật ký</h1>
+        <p class="text-sm text-[#7A6868] mt-1">Tùy chỉnh tên cặp đôi, ngày bắt đầu yêu, ảnh Hero Banner và mã PIN bảo vệ.</p>
+      </div>
+
+      <form id="settings-form" class="bg-white rounded-2xl border border-[#F0EAE1] p-5 sm:p-7 space-y-5 shadow-[0_4px_20px_rgba(45,36,36,0.03)]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="s-couple" class="block text-sm font-medium text-[#2D2424] mb-1.5">Tên cặp đôi *</label>
+            <input id="s-couple" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+          </div>
+          <div>
+            <label for="s-start-date" class="block text-sm font-medium text-[#2D2424] mb-1.5">Ngày bắt đầu yêu *</label>
+            <input id="s-start-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+            <p id="s-days-preview" class="text-xs text-[#D9777F] mt-1 font-medium"></p>
+          </div>
+        </div>
+
+        <div>
+          <label for="s-subtitle" class="block text-sm font-medium text-[#2D2424] mb-1.5">Dòng mô tả (Hero Subtitle)</label>
+          <input id="s-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-[#2D2424] mb-1.5">Ảnh nền Hero Banner</label>
+          <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <input id="s-hero-url" type="text" placeholder="./assets/demo/hero.jpg" class="flex-1 w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm focus:outline-none focus:border-[#D9777F]" />
+            <label class="shrink-0 px-4 py-2.5 rounded-xl border border-[#E8DFD3] bg-[#FDFBF7] hover:border-[#D9777F] text-sm font-medium text-[#5A4949] cursor-pointer inline-flex items-center gap-2 transition">
+              <i data-lucide="image-plus" class="w-4 h-4 text-[#D9777F]"></i>
+              <span>Tải ảnh mới</span>
+              <input id="s-hero-upload" type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" />
+            </label>
+          </div>
+          <div class="mt-3 rounded-2xl overflow-hidden border border-[#F0EAE1] h-44 bg-[#F5EFE6]">
+            <img id="s-hero-preview" src="../assets/demo/hero.jpg" alt="Xem trước ảnh bìa" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div class="pt-5 border-t border-[#F0EAE1] space-y-3">
+          <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <input id="s-passcode-enabled" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-[#E5DDD2] rounded-full peer peer-checked:bg-[#D9777F] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            <div>
+              <p class="text-sm font-medium text-[#2D2424]">Bật mã PIN bảo vệ trang công khai (Tùy chọn)</p>
+              <p class="text-xs text-[#7A6868]">Yêu cầu khách xem nhập mã PIN trước khi đọc nhật ký.</p>
+            </div>
+          </label>
+          <div id="s-passcode-wrap" class="hidden max-w-xs">
+            <label for="s-passcode" class="block text-xs font-medium text-[#5A4949] mb-1">Mã PIN (tối thiểu 4 ký tự)</label>
+            <input id="s-passcode" type="text" placeholder="vd: 0212" class="w-full px-3.5 py-2 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm tracking-widest focus:outline-none focus:border-[#D9777F]" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex justify-end">
+          <button type="submit" id="save-settings-btn" class="px-5 py-2.5 rounded-xl bg-[#D9777F] hover:bg-[#C6636C] text-white text-sm font-medium shadow-sm transition inline-flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Lưu cài đặt</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#F0EAE1] max-w-sm w-full p-6 shadow-xl">
+      <div class="w-11 h-11 rounded-xl bg-[#FFF5F5] text-[#C4454F] flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="font-serif-title text-xl font-semibold text-[#2D2424]">Xóa kỷ niệm này?</h3>
+      <p class="text-sm text-[#7A6868] mt-2">
+        Kỷ niệm <strong id="delete-target-title" class="text-[#2D2424]"></strong> sẽ bị xóa vĩnh viễn và không thể khôi phục.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="delete-cancel" type="button" class="px-4 py-2 rounded-xl border border-[#E8DFD3] text-sm font-medium text-[#5A4949] hover:bg-[#FDFBF7]">Hủy</button>
+        <button id="delete-confirm" type="button" class="px-4 py-2 rounded-xl bg-[#C9444F] hover:bg-[#B33540] text-white text-sm font-medium">Xóa vĩnh viễn</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../supabase-config.js"></script>
+  <script src="../assets/shared.js"></script>
+  <script>
+    const sb = window.DiarySupabase.getClient();
+    const adminState = {
+      memories: [],
+      editingId: null,
+      selectedMood: "romantic",
+      mediaItems: [],
+      coverUrl: "",
+      deleteTargetId: null,
+    };
+
+    const navItems = [
+      { route: "#dashboard", label: "Danh sách nhật ký", icon: "book-open" },
+      { route: "#new", label: "Thêm kỷ niệm mới", icon: "plus-circle" },
+      { route: "#settings", label: "Cài đặt trang", icon: "settings" },
+    ];
+
+    function renderNav(hash) {
+      const current = hash || "#dashboard";
+      const html = navItems
+        .map((item) => {
+          const isActive =
+            item.route === "#dashboard"
+              ? current === "#dashboard" || current === "" || current === "#"
+              : current.startsWith(item.route);
+          return `<a href="${item.route}" data-route="${item.route}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+            isActive ? "bg-[#FBF0F1] text-[#B84C57]" : "text-[#5A4949] hover:bg-[#FDFBF7] hover:text-[#2D2424]"
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+            <span>${item.label}</span>
+          </a>`;
+        })
+        .join("");
+
+      document.getElementById("desktop-nav-links").innerHTML = html;
+      document.getElementById("mobile-nav-links").innerHTML = html;
+      bindRouteLinks();
+      lucide.createIcons();
+    }
+
+    function bindRouteLinks() {
+      document.querySelectorAll("a[data-route]").forEach((a) => {
+        if (a.dataset.bound) return;
+        a.dataset.bound = "1";
+        a.addEventListener("click", () => closeMobileDrawer());
+      });
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById("mobile-drawer").classList.add("hidden");
+    }
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("mobile-drawer").classList.remove("hidden");
+    });
+    document.getElementById("mobile-drawer-close").addEventListener("click", closeMobileDrawer);
+    document.getElementById("mobile-drawer").addEventListener("click", (e) => {
+      if (e.target.id === "mobile-drawer") closeMobileDrawer();
+    });
+
+    document.querySelectorAll(".logout-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (sb) await sb.auth.signOut();
+        window.location.href = "./login/";
+      });
+    });
+
+    function showOnlyView(id) {
+      ["view-dashboard", "view-editor", "view-settings"].forEach((v) => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    async function routeHash() {
+      const hash = window.location.hash || "#dashboard";
+      renderNav(hash);
+
+      if (hash === "#settings") {
+        showOnlyView("view-settings");
+        await loadSettingsForm();
+        return;
+      }
+      if (hash === "#new") {
+        showOnlyView("view-editor");
+        setupEditorForNew();
+        return;
+      }
+      const editMatch = hash.match(/^#edit\/([a-zA-Z0-9_-]+)$/);
+      if (editMatch) {
+        showOnlyView("view-editor");
+        await setupEditorForEdit(editMatch[1]);
+        return;
+      }
+
+      showOnlyView("view-dashboard");
+      await loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const container = document.getElementById("admin-memories-container");
+      container.innerHTML = `<div class="p-8 text-center text-sm text-[#7A6868]">Đang tải danh sách nhật ký...</div>`;
+
+      const { data, error } = await sb
+        .from("memories")
+        .select("*, memory_media(*)")
+        .order("anniversary_date", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        DiaryUtils.showToast("Lỗi tải dữ liệu: " + error.message, "error");
+        return;
+      }
+
+      adminState.memories = (data || []).map((m) => ({
+        ...m,
+        media: (m.memory_media || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
+      }));
+
+      const total = adminState.memories.length;
+      const published = adminState.memories.filter((m) => m.is_published).length;
+      const drafts = total - published;
+      const mediaCount = adminState.memories.reduce((acc, m) => acc + (m.media?.length || 0), 0);
+
+      document.getElementById("stats-row").innerHTML = [
+        { label: "Tổng kỷ niệm", value: total, icon: "book-heart" },
+        { label: "Đang công khai", value: published, icon: "globe" },
+        { label: "Bản nháp", value: drafts, icon: "eye-off" },
+        { label: "Ảnh & Video", value: mediaCount, icon: "images" },
+      ]
+        .map(
+          (st) => `
+        <div class="bg-white rounded-2xl border border-[#F0EAE1] p-4">
+          <div class="flex items-center justify-between text-[#9A8888] mb-1">
+            <span class="text-xs">${st.label}</span>
+            <i data-lucide="${st.icon}" class="w-4 h-4 text-[#D9777F]"></i>
+          </div>
+          <p class="font-serif-title text-2xl font-semibold text-[#2D2424]">${st.value}</p>
+        </div>`
+        )
+        .join("");
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="p-12 text-center">
+            <p class="font-serif-title text-lg font-semibold text-[#2D2424]">Chưa có bài nhật ký nào</p>
+            <p class="text-sm text-[#7A6868] mt-1">Bấm "Thêm kỷ niệm mới" để viết trang nhật ký đầu tiên nhé.</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = adminState.memories
+        .map((m) => {
+          const rawThumb = m.cover_image_url || (m.media.find((x) => x.media_type === "image")?.media_url || "");
+          const thumb = DiarySupabase.resolveAssetUrl(rawThumb, "../");
+          return `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-[#FDFBF7]/70 transition">
+            <div class="w-full sm:w-20 h-36 sm:h-16 rounded-xl overflow-hidden bg-[#F5EFE6] border border-[#F0EAE1] shrink-0 flex items-center justify-center">
+              ${thumb ? `<img src="${DiaryUtils.escapeHtml(thumb)}" alt="" class="w-full h-full object-cover" />` : `<i data-lucide="image" class="w-5 h-5 text-[#B9A8A8]"></i>`}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-medium text-[#B84C57]">${DiaryUtils.formatShortDate(m.anniversary_date)}</span>
+                ${DiaryUtils.moodBadgeHtml(m.mood, true)}
+                ${m.location ? `<span class="text-xs text-[#7A6868] inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${DiaryUtils.escapeHtml(m.location)}</span>` : ""}
+              </div>
+              <h3 class="font-serif-title text-base sm:text-lg font-semibold text-[#2D2424] truncate">${DiaryUtils.escapeHtml(m.title)}</h3>
+              <p class="text-xs text-[#8A7878] mt-0.5">${m.media.length} tệp media</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F0EAE1]">
+              <button type="button" data-toggle-id="${m.id}" data-pub="${m.is_published ? "1" : "0"}" class="toggle-pub-btn px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                m.is_published ? "bg-[#EDF7F0] text-[#287246] border-[#CBEAD5]" : "bg-[#F6F1EA] text-[#7A6868] border-[#E5DDD2]"
+              }">${m.is_published ? "● Công khai" : "○ Bản nháp"}</button>
+              <div class="flex items-center gap-1.5">
+                <a href="#edit/${m.id}" data-route="#edit/${m.id}" title="Chỉnh sửa" class="p-2 rounded-xl border border-[#EAE1D6] text-[#5A4949] hover:border-[#D9777F] hover:text-[#D9777F] transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </a>
+                <button type="button" data-delete-id="${m.id}" data-delete-title="${DiaryUtils.escapeHtml(m.title)}" title="Xóa" class="delete-btn p-2 rounded-xl border border-[#EAE1D6] text-[#5A4949] hover:border-[#D9535F] hover:text-[#C4454F] hover:bg-[#FFF5F5] transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      container.querySelectorAll(".toggle-pub-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.toggleId;
+          const nextPub = btn.dataset.pub !== "1";
+          const { error: uErr } = await sb
+            .from("memories")
+            .update({ is_published: nextPub, updated_at: new Date().toISOString() })
+            .eq("id", id);
+          if (!uErr) {
+            DiaryUtils.showToast(nextPub ? "Đã chuyển sang Công khai." : "Đã ẩn về Bản nháp.");
+            loadDashboard();
+          } else {
+            DiaryUtils.showToast("Không thể đổi trạng thái.", "error");
+          }
+        });
+      });
+
+      container.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adminState.deleteTargetId = btn.dataset.deleteId;
+          document.getElementById("delete-target-title").textContent = `"${btn.dataset.deleteTitle}"`;
+          document.getElementById("delete-modal").classList.remove("hidden");
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    document.getElementById("delete-cancel").addEventListener("click", () => {
+      document.getElementById("delete-modal").classList.add("hidden");
+      adminState.deleteTargetId = null;
+    });
+    document.getElementById("delete-confirm").addEventListener("click", async () => {
+      if (!adminState.deleteTargetId) return;
+      const { error } = await sb.from("memories").delete().eq("id", adminState.deleteTargetId);
+      document.getElementById("delete-modal").classList.add("hidden");
+      adminState.deleteTargetId = null;
+      if (!error) {
+        DiaryUtils.showToast("Đã xóa kỷ niệm.");
+        loadDashboard();
+      } else {
+        DiaryUtils.showToast("Xóa thất bại: " + error.message, "error");
+      }
+    });
+
+    // Editor
+    function renderMoodSelector() {
+      const wrap = document.getElementById("mood-selector");
+      wrap.innerHTML = Object.values(window.DIARY_MOODS)
+        .map((m) => {
+          const active = adminState.selectedMood === m.key;
+          return `<button type="button" data-mood-key="${m.key}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border transition ${
+            active ? "bg-[#D9777F] text-white border-[#D9777F] shadow-sm" : "bg-[#FDFBF7] text-[#5A4949] border-[#E8DFD3] hover:border-[#D9777F]/60"
+          }"><span>${m.emoji}</span><span>${m.label}</span></button>`;
+        })
+        .join("");
+
+      wrap.querySelectorAll("button[data-mood-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adminState.selectedMood = btn.dataset.moodKey;
+          renderMoodSelector();
+        });
+      });
+    }
+
+    function renderMediaGrid() {
+      const grid = document.getElementById("media-grid");
+      if (adminState.mediaItems.length === 0) {
+        grid.innerHTML = "";
+        return;
+      }
+      const images = adminState.mediaItems.filter((x) => x.media_type === "image");
+      if (images.length > 0 && !images.some((x) => x.media_url === adminState.coverUrl)) {
+        adminState.coverUrl = images[0].media_url;
+      }
+
+      grid.innerHTML = adminState.mediaItems
+        .map((item, idx) => {
+          const isCover = item.media_type === "image" && item.media_url === adminState.coverUrl;
+          const previewUrl = DiarySupabase.resolveAssetUrl(item.media_url, "../");
+          return `
+          <div class="rounded-2xl border ${isCover ? "border-[#D9777F] ring-2 ring-[#D9777F]/20" : "border-[#F0EAE1]"} overflow-hidden bg-[#FDFBF7] flex flex-col">
+            <div class="relative aspect-[4/3] bg-[#EAE3D9] overflow-hidden">
+              ${
+                item.media_type === "video"
+                  ? `<video src="${DiaryUtils.escapeHtml(previewUrl)}" class="w-full h-full object-cover" muted playsinline></video><span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-medium">VIDEO</span>`
+                  : `<img src="${DiaryUtils.escapeHtml(previewUrl)}" alt="" class="w-full h-full object-cover" />`
+              }
+              ${isCover ? `<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-[#D9777F] text-white text-[10px] font-semibold shadow">Ảnh bìa</span>` : ""}
+            </div>
+            <div class="p-2.5 flex items-center justify-between gap-1 bg-white">
+              <div class="flex items-center gap-1">
+                <button type="button" data-move="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="p-1.5 rounded-lg border border-[#EAE1D6] text-[#5A4949] hover:bg-[#FDFBF7] disabled:opacity-35"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-move="${idx}" data-dir="1" ${idx === adminState.mediaItems.length - 1 ? "disabled" : ""} class="p-1.5 rounded-lg border border-[#EAE1D6] text-[#5A4949] hover:bg-[#FDFBF7] disabled:opacity-35"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${item.media_type === "image" && !isCover ? `<button type="button" data-set-cover="${DiaryUtils.escapeHtml(item.media_url)}" class="px-2 py-1 rounded-lg bg-[#FBF0F1] text-[#B84C57] text-[11px] font-medium hover:bg-[#F5DFE1]">Đặt bìa</button>` : ""}
+                <button type="button" data-remove="${idx}" class="p-1.5 rounded-lg text-[#9A8888] hover:text-[#C4454F] hover:bg-[#FFF5F5]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      grid.querySelectorAll("button[data-move]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.move, 10);
+          const target = idx + parseInt(btn.dataset.dir, 10);
+          if (target < 0 || target >= adminState.mediaItems.length) return;
+          const tmp = adminState.mediaItems[idx];
+          adminState.mediaItems[idx] = adminState.mediaItems[target];
+          adminState.mediaItems[target] = tmp;
+          renderMediaGrid();
+        });
+      });
+      grid.querySelectorAll("button[data-set-cover]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adminState.coverUrl = btn.dataset.setCover;
+          renderMediaGrid();
+        });
+      });
+      grid.querySelectorAll("button[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const removed = adminState.mediaItems.splice(parseInt(btn.dataset.remove, 10), 1)[0];
+          if (removed && removed.media_url === adminState.coverUrl) adminState.coverUrl = "";
+          renderMediaGrid();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function setupEditorForNew() {
+      adminState.editingId = null;
+      adminState.selectedMood = "romantic";
+      adminState.mediaItems = [];
+      adminState.coverUrl = "";
+      document.getElementById("editor-heading").textContent = "Thêm kỷ niệm mới";
+      document.getElementById("f-date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("f-location").value = "";
+      document.getElementById("f-title").value = "";
+      document.getElementById("f-story").value = "";
+      document.getElementById("f-published").checked = true;
+      renderMoodSelector();
+      renderMediaGrid();
+      lucide.createIcons();
+    }
+
+    async function setupEditorForEdit(id) {
+      const { data, error } = await sb.from("memories").select("*, memory_media(*)").eq("id", id).maybeSingle();
+      if (error || !data) {
+        DiaryUtils.showToast("Không tìm thấy kỷ niệm.", "error");
+        window.location.hash = "#dashboard";
+        return;
+      }
+      adminState.editingId = data.id;
+      adminState.selectedMood = data.mood || "happy";
+      adminState.mediaItems = (data.memory_media || [])
+        .slice()
+        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+        .map((x) => ({ media_url: x.media_url, media_type: x.media_type }));
+      adminState.coverUrl = data.cover_image_url || "";
+      document.getElementById("editor-heading").textContent = "Chỉnh sửa kỷ niệm";
+      document.getElementById("f-date").value = data.anniversary_date;
+      document.getElementById("f-location").value = data.location || "";
+      document.getElementById("f-title").value = data.title;
+      document.getElementById("f-story").value = data.story;
+      document.getElementById("f-published").checked = Boolean(data.is_published);
+      renderMoodSelector();
+      renderMediaGrid();
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll("button[data-fmt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ta = document.getElementById("f-story");
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const sel = ta.value.slice(start, end) || "nội dung";
+        let rep = sel;
+        if (btn.dataset.fmt === "bold") rep = `**${sel}**`;
+        if (btn.dataset.fmt === "italic") rep = `*${sel}*`;
+        if (btn.dataset.fmt === "list") rep = `\n- ${sel}`;
+        ta.value = ta.value.slice(0, start) + rep + ta.value.slice(end);
+        ta.focus();
+      });
+    });
+
+    async function uploadSingleFile(file, folder = "memories") {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const isVideo = ["mp4", "mov", "webm"].includes(ext);
+      const isImage = ["jpg", "jpeg", "png", "webp", "gif"].includes(ext);
+      if (!isVideo && !isImage) {
+        throw new Error(`Định dạng .${ext} không được hỗ trợ.`);
+      }
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+      const { error } = await sb.storage.from("diary-media").upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+      if (error) throw error;
+      const { data } = sb.storage.from("diary-media").getPublicUrl(path);
+      return { media_url: data.publicUrl, media_type: isVideo ? "video" : "image" };
+    }
+
+    const dropzone = document.getElementById("media-dropzone");
+    const fileInput = document.getElementById("media-file-input");
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dropzone-active"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dropzone-active"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dropzone-active");
+      if (e.dataTransfer.files?.length) handleBatchUpload(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files?.length) {
+        handleBatchUpload(fileInput.files);
+        fileInput.value = "";
+      }
+    });
+
+    async function handleBatchUpload(fileList) {
+      const files = Array.from(fileList);
+      const wrap = document.getElementById("upload-progress-wrap");
+      const bar = document.getElementById("upload-progress-bar");
+      const pct = document.getElementById("upload-progress-pct");
+      wrap.classList.remove("hidden");
+
+      let done = 0;
+      for (const f of files) {
+        try {
+          const uploaded = await uploadSingleFile(f, "memories");
+          adminState.mediaItems.push(uploaded);
+        } catch (err) {
+          DiaryUtils.showToast(`Lỗi tải ${f.name}: ${err.message}`, "error");
+        }
+        done++;
+        const p = Math.round((done / files.length) * 100);
+        bar.style.width = `${p}%`;
+        pct.textContent = `${p}%`;
+      }
+
+      wrap.classList.add("hidden");
+      renderMediaGrid();
+      DiaryUtils.showToast(`Đã tải lên ${done} tệp.`);
+    }
+
+    document.getElementById("memory-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("save-memory-btn");
+      btn.disabled = true;
+
+      const cover =
+        adminState.coverUrl ||
+        (adminState.mediaItems.find((x) => x.media_type === "image")?.media_url || "");
+
+      const memPayload = {
+        anniversary_date: document.getElementById("f-date").value,
+        location: document.getElementById("f-location").value.trim(),
+        title: document.getElementById("f-title").value.trim(),
+        mood: adminState.selectedMood,
+        story: document.getElementById("f-story").value.trim(),
+        cover_image_url: cover,
+        is_published: document.getElementById("f-published").checked,
+        updated_at: new Date().toISOString(),
+      };
+
+      try {
+        let memId = adminState.editingId;
+        if (memId) {
+          const { error } = await sb.from("memories").update(memPayload).eq("id", memId);
+          if (error) throw error;
+          await sb.from("memory_media").delete().eq("memory_id", memId);
+        } else {
+          const { data, error } = await sb.from("memories").insert(memPayload).select("id").single();
+          if (error) throw error;
+          memId = data.id;
+        }
+
+        if (adminState.mediaItems.length > 0) {
+          const mediaRows = adminState.mediaItems.map((item, idx) => ({
+            memory_id: memId,
+            media_url: item.media_url,
+            media_type: item.media_type,
+            sort_order: idx,
+          }));
+          const { error: mErr } = await sb.from("memory_media").insert(mediaRows);
+          if (mErr) throw mErr;
+        }
+
+        DiaryUtils.showToast(adminState.editingId ? "Đã cập nhật kỷ niệm!" : "Đã thêm kỷ niệm mới!");
+        window.location.hash = "#dashboard";
+      } catch (err) {
+        DiaryUtils.showToast("Lưu thất bại: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Settings
+    async function loadSettingsForm() {
+      const { data } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
+      const s = data || window.LOVE_DIARY_DEMO_DATA.settings;
+      document.getElementById("s-couple").value = s.couple_name || "";
+      document.getElementById("s-start-date").value = s.start_date || "";
+      document.getElementById("s-subtitle").value = s.hero_subtitle || "";
+      document.getElementById("s-hero-url").value = s.hero_image_url || "";
+      document.getElementById("s-hero-preview").src = DiarySupabase.resolveAssetUrl(s.hero_image_url || "./assets/demo/hero.jpg", "../");
+      document.getElementById("s-passcode-enabled").checked = Boolean(s.passcode_enabled);
+      document.getElementById("s-passcode").value = s.passcode || "";
+      document.getElementById("s-passcode-wrap").classList.toggle("hidden", !s.passcode_enabled);
+      updateStartDatePreview();
+    }
+
+    function updateStartDatePreview() {
+      const val = document.getElementById("s-start-date").value;
+      const d = DiaryUtils.calcDaysTogether(val);
+      document.getElementById("s-days-preview").textContent = val
+        ? `Tương đương ${d.totalDays.toLocaleString("vi-VN")} ngày bên nhau tính đến hôm nay`
+        : "";
+    }
+    document.getElementById("s-start-date").addEventListener("change", updateStartDatePreview);
+    document.getElementById("s-hero-url").addEventListener("input", (e) => {
+      if (e.target.value.trim()) {
+        document.getElementById("s-hero-preview").src = DiarySupabase.resolveAssetUrl(e.target.value.trim(), "../");
+      }
+    });
+    document.getElementById("s-passcode-enabled").addEventListener("change", (e) => {
+      document.getElementById("s-passcode-wrap").classList.toggle("hidden", !e.target.checked);
+    });
+
+    document.getElementById("s-hero-upload").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const res = await uploadSingleFile(f, "hero");
+        document.getElementById("s-hero-url").value = res.media_url;
+        document.getElementById("s-hero-preview").src = res.media_url;
+        DiaryUtils.showToast("Đã tải ảnh bìa mới lên Supabase Storage!");
+      } catch (err) {
+        DiaryUtils.showToast("Lỗi tải ảnh: " + err.message, "error");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passcodeEnabled = document.getElementById("s-passcode-enabled").checked;
+      const passcode = document.getElementById("s-passcode").value.trim();
+      if (passcodeEnabled && passcode.length < 4) {
+        DiaryUtils.showToast("Mã PIN bảo vệ cần tối thiểu 4 ký tự.", "error");
+        return;
+      }
+
+      const { error } = await sb.from("site_settings").upsert({
+        id: 1,
+        couple_name: document.getElementById("s-couple").value.trim(),
+        start_date: document.getElementById("s-start-date").value,
+        hero_subtitle: document.getElementById("s-subtitle").value.trim(),
+        hero_image_url: document.getElementById("s-hero-url").value.trim(),
+        passcode_enabled: passcodeEnabled,
+        passcode,
+      });
+
+      if (!error) {
+        DiaryUtils.showToast("Đã lưu cài đặt trang nhật ký!");
+      } else {
+        DiaryUtils.showToast("Lưu cài đặt thất bại: " + error.message, "error");
+      }
+    });
+
+    window.addEventListener("hashchange", routeHash);
+
+    // Auth Guard
+    (async () => {
+      if (!sb) {
+        window.location.href = "./login/";
+        return;
+      }
+      const { data } = await sb.auth.getSession();
+      if (!data?.session) {
+        window.location.href = "./login/";
+        return;
+      }
+      document.getElementById("admin-email-label").textContent = data.session.user.email || "Admin";
+      await routeHash();
+    })();
+  </script>
+</body>
+</html>
