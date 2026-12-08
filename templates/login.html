@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập Quản trị — Nhật Ký Tình Yêu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #FDFBF7;
+      color: #2D2424;
+    }
+    .font-serif-title {
+      font-family: 'Lora', serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden">
+  <!-- Subtle warm ambient glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#D9777F]/10 blur-3xl"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#EBD9C5]/30 blur-3xl"></div>
+  </div>
+
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <a href="/" class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF0F1] border border-[#F2D5D8] text-[#D9777F] mb-4 hover:scale-105 transition-transform">
+        <i data-lucide="heart" class="w-6 h-6 fill-[#D9777F]/20"></i>
+      </a>
+      <h1 class="font-serif-title text-2xl sm:text-3xl font-semibold text-[#2D2424] tracking-tight">
+        Góc Quản Trị Nhật Ký
+      </h1>
+      <p class="text-sm text-[#7A6868] mt-2">
+        Đăng nhập bằng tài khoản quản trị để lưu giữ &amp; chỉnh sửa kỷ niệm.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#F0EAE1] shadow-[0_8px_30px_rgba(45,36,36,0.04)] p-6 sm:p-8">
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label for="email" class="block text-sm font-medium text-[#2D2424] mb-1.5">Email quản trị</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-[#9E8B8B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@lovediary.vn"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm text-[#2D2424] placeholder-[#B0A1A1] focus:outline-none focus:border-[#D9777F] focus:ring-2 focus:ring-[#D9777F]/15 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="block text-sm font-medium text-[#2D2424] mb-1.5">Mật khẩu</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-[#9E8B8B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] text-sm text-[#2D2424] placeholder-[#B0A1A1] focus:outline-none focus:border-[#D9777F] focus:ring-2 focus:ring-[#D9777F]/15 transition"
+            />
+          </div>
+        </div>
+
+        <div id="error-box" class="hidden rounded-xl bg-[#FFF5F5] border border-[#F2C6C9] px-3.5 py-2.5 text-sm text-[#B83B47] flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="error-text"></span>
+        </div>
+
+        <button
+          id="submit-btn"
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#D9777F] hover:bg-[#C6636C] active:scale-[0.99] text-white font-medium text-sm shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <span>Đăng nhập</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-[#F0EAE1]">
+        <div class="rounded-xl bg-[#FDFBF7] border border-[#F0EAE1] p-3.5 text-xs text-[#7A6868] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#5A4949]">Tài khoản Demo</span>
+            <button type="button" id="fill-demo" class="text-[#D9777F] hover:underline font-medium">
+              Điền nhanh
+            </button>
+          </div>
+          <p>Email: <code class="text-[#2D2424] font-medium">admin@lovediary.vn</code></p>
+          <p>Mật khẩu: <code class="text-[#2D2424] font-medium">love2026</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-6">
+      <a href="/" class="inline-flex items-center gap-1.5 text-sm text-[#7A6868] hover:text-[#D9777F] transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Quay lại trang nhật ký công khai</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="/static/cute.js"></script>
+  <script>
+    lucide.createIcons();
+
+    const form = document.getElementById("login-form");
+    const emailInput = document.getElementById("email");
+    const passInput = document.getElementById("password");
+    const errorBox = document.getElementById("error-box");
+    const errorText = document.getElementById("error-text");
+    const submitBtn = document.getElementById("submit-btn");
+
+    document.getElementById("fill-demo").addEventListener("click", () => {
+      emailInput.value = "admin@lovediary.vn";
+      passInput.value = "love2026";
+      errorBox.classList.add("hidden");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.classList.add("opacity-75");
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: emailInput.value.trim(),
+            password: passInput.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorText.textContent = data.error || "Đăng nhập thất bại.";
+          errorBox.classList.remove("hidden");
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("opacity-75");
+          return;
+        }
+        window.location.href = "/admin";
+      } catch (err) {
+        errorText.textContent = "Không thể kết nối máy chủ.";
+        errorBox.classList.remove("hidden");
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-75");
+      }
+    });
+  </script>
+</body>
+</html>

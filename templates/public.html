@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật Ký Tình Yêu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-cream: #FDFBF7;
+      --card-white: #FFFFFF;
+      --border-soft: #F0EAE1;
+      --text-main: #2D2424;
+      --text-muted: #7A6868;
+      --accent-rose: #D9777F;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-title {
+      font-family: 'Lora', serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.18); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.12); }
+      70% { transform: scale(1); }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 2.4s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-gentle-float {
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes softPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 127, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(217, 119, 127, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 127, 0); }
+    }
+    .timeline-dot-pulse {
+      animation: softPulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .memory-card:hover {
+      transform: translateY(-4px);
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    select.clean-select {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      background-image: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Minimal Public Header (Read-only) -->
+  <header class="sticky top-0 z-30 bg-[#FDFBF7]/85 backdrop-blur-md border-b border-[#F0EAE1]/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" id="nav-home" class="inline-flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-[#FBF0F1] border border-[#F2D5D8] flex items-center justify-center text-[#D9777F] group-hover:scale-110 transition-transform">
+          <i data-lucide="heart" class="w-4 h-4 fill-[#D9777F]/30 animate-heartbeat"></i>
+        </span>
+        <span id="header-couple-name" class="font-serif-title text-lg font-semibold text-[#2D2424] tracking-tight">
+          Nhật Ký Tình Yêu
+        </span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3 text-xs text-[#7A6868]">
+        <button
+          id="toggle-cute-fx"
+          type="button"
+          title="Bật / tắt hiệu ứng hoa rơi & thả tim"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF0F1] border border-[#F2D5D8] text-[#B84C57] hover:bg-[#F7E2E4] font-medium transition active:scale-95"
+        >
+          <span id="toggle-cute-icon">🌸</span>
+          <span id="toggle-cute-label" class="hidden sm:inline">Hiệu ứng: Bật</span>
+        </button>
+        <span id="header-days-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#F0EAE1] font-medium text-[#5A4949]">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D9777F]"></i>
+          <span id="header-days-text">Đang tải...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Passcode Lock Gate (Optional - shown only if enabled by Admin) -->
+  <section id="passcode-gate" class="hidden flex-1 flex items-center justify-center px-4 py-14">
+    <div class="w-full max-w-sm bg-white rounded-3xl border border-[#F0EAE1] shadow-[0_12px_40px_rgba(45,36,36,0.05)] p-7 sm:p-8 text-center animate-fade-up">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#FBF0F1] border border-[#F2D5D8] text-[#D9777F] flex items-center justify-center mb-4">
+        <i data-lucide="lock-keyhole" class="w-5 h-5"></i>
+      </div>
+      <h2 class="font-serif-title text-2xl font-semibold text-[#2D2424]">Nhật ký riêng tư</h2>
+      <p class="text-sm text-[#7A6868] mt-2">
+        Nhập mã PIN kỷ niệm để mở khóa những trang nhật ký của <span id="lock-couple-name" class="font-medium text-[#2D2424]">chúng mình</span>.
+      </p>
+      <form id="passcode-form" class="mt-6 space-y-3.5">
+        <input
+          id="passcode-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="Nhập mã PIN..."
+          required
+          class="w-full text-center tracking-[0.35em] text-lg font-semibold px-4 py-3 rounded-xl bg-[#FDFBF7] border border-[#E8DFD3] focus:outline-none focus:border-[#D9777F] focus:ring-2 focus:ring-[#D9777F]/15"
+        />
+        <p id="passcode-error" class="hidden text-xs text-[#B83B47]"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#D9777F] hover:bg-[#C6636C] text-white text-sm font-medium transition">
+          Mở khóa nhật ký
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Timeline View -->
+  <main id="timeline-view" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-20">
+    <!-- Hero Banner & Live Day Counter -->
+    <section id="hero-section" class="relative rounded-3xl overflow-hidden border border-[#F0EAE1] shadow-[0_12px_40px_rgba(45,36,36,0.06)] bg-[#2D2424] min-h-[370px] sm:min-h-[430px] flex items-end">
+      <img
+        id="hero-image"
+        src="/static/demo/hero.jpg"
+        alt="Ảnh bìa cặp đôi"
+        class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#211818]/90 via-[#211818]/40 to-[#211818]/15"></div>
+
+      <div class="relative z-10 w-full p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white/95 text-xs font-medium mb-3">
+            <i data-lucide="calendar-heart" class="w-3.5 h-3.5 text-[#F6B4B9]"></i>
+            <span id="hero-start-date">Kể từ ...</span>
+          </div>
+          <h1 id="hero-couple-name" class="font-serif-title text-3xl sm:text-5xl font-semibold text-white tracking-tight leading-tight">
+            Minh &amp; An
+          </h1>
+          <p id="hero-subtitle" class="text-white/85 text-sm sm:text-base mt-2.5 leading-relaxed font-light">
+            Lưu giữ từng khoảnh khắc dịu dàng trên hành trình của chúng mình
+          </p>
+        </div>
+
+        <!-- Day Counter Card -->
+        <div class="shrink-0 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 px-5 py-4 text-white min-w-[220px] animate-gentle-float">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] uppercase tracking-[0.16em] text-white/80 font-medium">Bên nhau được</p>
+            <button
+              id="hero-love-btn"
+              type="button"
+              title="Thả tim chúc phúc"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D9777F]/85 hover:bg-[#D9777F] text-[11px] font-medium text-white shadow-sm transition active:scale-90"
+            >
+              <span class="animate-heartbeat inline-block">♥</span>
+              <span>Thả tim</span>
+            </button>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span id="counter-total-days" class="font-serif-title text-4xl sm:text-5xl font-semibold leading-none">—</span>
+            <span class="text-sm text-white/90 font-medium">ngày</span>
+          </div>
+          <p id="counter-breakdown" class="text-xs text-white/85 mt-2 pt-2 border-t border-white/15">
+            Đang tính...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="mt-8 bg-white rounded-2xl border border-[#F0EAE1] p-4 sm:p-5 shadow-[0_4px_20px_rgba(45,36,36,0.03)]">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-[#9E8B8B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Tìm theo tiêu đề, địa điểm hoặc câu chuyện..."
+            class="w-full h-11 pl-10 pr-9 rounded-xl bg-[#FDFBF7] border border-[#EAE1D6] text-sm text-[#2D2424] placeholder-[#A89898] focus:outline-none focus:border-[#D9777F] focus:ring-2 focus:ring-[#D9777F]/15 transition"
+          />
+          <button id="clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#9E8B8B] hover:text-[#2D2424]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="sm:w-52 shrink-0 relative">
+          <i data-lucide="calendar" class="w-4 h-4 text-[#9E8B8B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <select
+            id="year-filter"
+            aria-label="Lọc theo năm"
+            class="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FDFBF7] border border-[#EAE1D6] text-sm text-[#2D2424] whitespace-nowrap focus:outline-none focus:border-[#D9777F] cursor-pointer"
+          >
+            <option value="all">Tất cả các năm</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mood Filter Pills -->
+      <div id="mood-pills" class="mt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="mt-8 mb-5 flex items-center justify-between px-1">
+      <h2 class="font-serif-title text-xl sm:text-2xl font-semibold text-[#2D2424]">
+        Dòng thời gian kỷ niệm
+      </h2>
+      <span id="memory-count" class="text-xs sm:text-sm text-[#7A6868]"></span>
+    </div>
+
+    <!-- Skeleton Loading State -->
+    <div id="timeline-skeleton" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-[#F0EAE1] p-4 sm:p-5 flex flex-col md:flex-row gap-5 animate-pulse">
+        <div class="w-full md:w-72 h-48 rounded-xl bg-[#F2ECE4] shrink-0"></div>
+        <div class="flex-1 space-y-3 py-1">
+          <div class="h-4 w-36 bg-[#F2ECE4] rounded"></div>
+          <div class="h-6 w-3/4 bg-[#F2ECE4] rounded"></div>
+          <div class="h-4 w-full bg-[#F2ECE4] rounded"></div>
+          <div class="h-4 w-2/3 bg-[#F2ECE4] rounded"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-[#F0EAE1] p-4 sm:p-5 flex flex-col md:flex-row gap-5 animate-pulse">
+        <div class="w-full md:w-72 h-48 rounded-xl bg-[#F2ECE4] shrink-0"></div>
+        <div class="flex-1 space-y-3 py-1">
+          <div class="h-4 w-32 bg-[#F2ECE4] rounded"></div>
+          <div class="h-6 w-2/3 bg-[#F2ECE4] rounded"></div>
+          <div class="h-4 w-full bg-[#F2ECE4] rounded"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="timeline-empty" class="hidden bg-white rounded-3xl border border-[#F0EAE1] px-6 py-16 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#FBF0F1] border border-[#F2D5D8] text-[#D9777F] flex items-center justify-center mb-4">
+        <i data-lucide="book-heart" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif-title text-xl font-semibold text-[#2D2424]">Chưa tìm thấy kỷ niệm nào</h3>
+      <p id="empty-desc" class="text-sm text-[#7A6868] mt-2 max-w-md mx-auto">
+        Thử đổi từ khóa hoặc chọn bộ lọc khác để khám phá thêm các câu chuyện nhé.
+      </p>
+      <button id="reset-filters-btn" type="button" class="hidden mt-5 px-4 py-2 rounded-xl bg-[#FBF0F1] hover:bg-[#F6E0E2] text-[#B84C57] text-sm font-medium transition">
+        Xóa bộ lọc
+      </button>
+    </div>
+
+    <!-- Timeline List -->
+    <div id="timeline-list" class="hidden relative md:pl-8 space-y-6">
+      <!-- Vertical Timeline Line on Desktop -->
+      <div class="hidden md:block absolute left-[11px] top-4 bottom-4 w-px bg-gradient-to-b from-[#D9777F]/50 via-[#E8DFD3] to-transparent"></div>
+      <div id="timeline-cards" class="space-y-6"></div>
+    </div>
+  </main>
+
+  <!-- Memory Detail View (/memories/[id]) -->
+  <main id="detail-view" class="hidden flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-24 animate-fade-up">
+    <button
+      id="back-to-timeline"
+      type="button"
+      class="inline-flex items-center gap-2 text-sm text-[#7A6868] hover:text-[#D9777F] font-medium mb-6 transition"
+    >
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      <span>Quay lại dòng thời gian</span>
+    </button>
+
+    <article id="detail-content" class="bg-white rounded-3xl border border-[#F0EAE1] shadow-[0_8px_32px_rgba(45,36,36,0.04)] overflow-hidden">
+      <!-- Populated by JS -->
+    </article>
+  </main>
+
+  <!-- Lightbox Modal for Full-Screen Photo Viewing -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-[#1B1414]/95 backdrop-blur-sm flex flex-col items-center justify-center p-4" style="background-color: rgba(24, 18, 18, 0.94);">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3">
+      <span id="lightbox-counter" class="text-sm font-medium px-3 py-1 rounded-full bg-white/15 text-white">1 / 1</span>
+      <button id="lightbox-close" type="button" aria-label="Đóng" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="relative w-full max-w-5xl flex-1 flex items-center justify-center min-h-0">
+      <button id="lightbox-prev" type="button" aria-label="Ảnh trước" class="absolute left-0 sm:left-2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+
+      <img id="lightbox-img" src="" alt="Phóng to ảnh kỷ niệm" class="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl select-none" />
+
+      <button id="lightbox-next" type="button" aria-label="Ảnh sau" class="absolute right-0 sm:right-2 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cute Floating Scroll-to-Top Heart Button -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    aria-label="Lên đầu trang"
+    class="opacity-0 pointer-events-none fixed bottom-6 right-5 z-30 w-11 h-11 rounded-full bg-white border border-[#F2D5D8] shadow-[0_6px_20px_rgba(217,119,127,0.22)] text-[#D9777F] hover:bg-[#FBF0F1] hover:-translate-y-1 transition-all duration-300 flex items-center justify-center"
+  >
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
+  <!-- Quiet Romantic Footer -->
+  <footer class="border-t border-[#F0EAE1] bg-[#FDFBF7] py-7">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9A8888]">
+      <p class="flex items-center gap-1.5">
+        <span>Lưu giữ bằng yêu thương</span>
+        <span class="text-[#D9777F] inline-block animate-heartbeat">♥</span>
+        <span id="footer-couple-name">Minh &amp; An</span>
+      </p>
+      <a href="/admin" class="inline-flex items-center gap-1.5 text-[#9A8888] hover:text-[#D9777F] transition">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>Trang quản trị</span>
+      </a>
+    </div>
+  </footer>
+
+  <script src="/static/shared.js"></script>
+  <script src="/static/cute.js"></script>
+  <script>
+    const state = {
+      settings: null,
+      memories: [],
+      years: [],
+      filters: { q: "", year: "all", mood: "all" },
+      lightboxImages: [],
+      lightboxIndex: 0,
+      touchStartX: 0,
+    };
+
+    const els = {
+      passcodeGate: document.getElementById("passcode-gate"),
+      passcodeForm: document.getElementById("passcode-form"),
+      passcodeInput: document.getElementById("passcode-input"),
+      passcodeError: document.getElementById("passcode-error"),
+      lockCoupleName: document.getElementById("lock-couple-name"),
+      timelineView: document.getElementById("timeline-view"),
+      detailView: document.getElementById("detail-view"),
+      detailContent: document.getElementById("detail-content"),
+      headerCoupleName: document.getElementById("header-couple-name"),
+      headerDaysPill: document.getElementById("header-days-pill"),
+      headerDaysText: document.getElementById("header-days-text"),
+      footerCoupleName: document.getElementById("footer-couple-name"),
+      heroImage: document.getElementById("hero-image"),
+      heroCoupleName: document.getElementById("hero-couple-name"),
+      heroSubtitle: document.getElementById("hero-subtitle"),
+      heroStartDate: document.getElementById("hero-start-date"),
+      counterTotalDays: document.getElementById("counter-total-days"),
+      counterBreakdown: document.getElementById("counter-breakdown"),
+      searchInput: document.getElementById("search-input"),
+      clearSearch: document.getElementById("clear-search"),
+      yearFilter: document.getElementById("year-filter"),
+      moodPills: document.getElementById("mood-pills"),
+      memoryCount: document.getElementById("memory-count"),
+      timelineSkeleton: document.getElementById("timeline-skeleton"),
+      timelineEmpty: document.getElementById("timeline-empty"),
+      emptyDesc: document.getElementById("empty-desc"),
+      resetFiltersBtn: document.getElementById("reset-filters-btn"),
+      timelineList: document.getElementById("timeline-list"),
+      timelineCards: document.getElementById("timeline-cards"),
+      lightbox: document.getElementById("lightbox"),
+      lightboxImg: document.getElementById("lightbox-img"),
+      lightboxCounter: document.getElementById("lightbox-counter"),
+      lightboxPrev: document.getElementById("lightbox-prev"),
+      lightboxNext: document.getElementById("lightbox-next"),
+    };
+
+    function renderMoodPills() {
+      const moods = [
+        { key: "all", label: "Tất cả", emoji: "✨" },
+        ...Object.values(window.DIARY_MOODS),
+      ];
+      els.moodPills.innerHTML = moods
+        .map((m) => {
+          const active = state.filters.mood === m.key;
+          return `<button
+            type="button"
+            data-mood="${m.key}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+              active
+                ? "bg-[#D9777F] text-white border-[#D9777F] shadow-sm"
+                : "bg-[#FDFBF7] text-[#5A4949] border-[#EAE1D6] hover:border-[#D9777F]/60 hover:text-[#2D2424]"
+            }"
+          >
+            <span>${m.emoji}</span>
+            <span>${DiaryUtils.escapeHtml(m.label)}</span>
+          </button>`;
+        })
+        .join("");
+
+      els.moodPills.querySelectorAll("button[data-mood]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.mood = btn.dataset.mood;
+          renderMoodPills();
+          fetchMemories();
+        });
+      });
+    }
+
+    function applySettings(s) {
+      state.settings = s;
+      document.title = `${s.couple_name} — Nhật Ký Tình Yêu`;
+      els.headerCoupleName.textContent = s.couple_name;
+      els.footerCoupleName.textContent = s.couple_name;
+      els.lockCoupleName.textContent = s.couple_name;
+      els.heroCoupleName.textContent = s.couple_name;
+      els.heroSubtitle.textContent = s.hero_subtitle || "";
+      els.heroStartDate.textContent = `Kể từ ${DiaryUtils.formatShortDate(s.start_date)}`;
+      if (s.hero_image_url) {
+        els.heroImage.src = s.hero_image_url;
+      }
+
+      const d = DiaryUtils.calcDaysTogether(s.start_date);
+      if (window.CuteFX) {
+        CuteFX.animateNumber(els.counterTotalDays, d.totalDays, 950);
+      } else {
+        els.counterTotalDays.textContent = d.totalDays.toLocaleString("vi-VN");
+      }
+      const parts = [];
+      if (d.years > 0) parts.push(`${d.years} năm`);
+      if (d.months > 0) parts.push(`${d.months} tháng`);
+      parts.push(`${d.days} ngày`);
+      els.counterBreakdown.textContent = parts.join(" · ");
+      els.headerDaysText.textContent = `${d.totalDays.toLocaleString("vi-VN")} ngày bên nhau`;
+      els.headerDaysPill.classList.remove("hidden");
+      els.headerDaysPill.classList.add("sm:inline-flex");
+    }
+
+    async function loadSettings() {
+      const res = await fetch("/api/public/settings");
+      const data = await res.json();
+      applySettings(data);
+      return data;
+    }
+
+    function populateYearSelect(years) {
+      const current = state.filters.year;
+      els.yearFilter.innerHTML =
+        `<option value="all">Tất cả các năm</option>` +
+        years.map((y) => `<option value="${y}">Năm ${y}</option>`).join("");
+      els.yearFilter.value = years.includes(current) ? current : "all";
+    }
+
+    async function fetchMemories() {
+      els.timelineSkeleton.classList.remove("hidden");
+      els.timelineList.classList.add("hidden");
+      els.timelineEmpty.classList.add("hidden");
+
+      const params = new URLSearchParams();
+      if (state.filters.q) params.set("q", state.filters.q);
+      if (state.filters.year !== "all") params.set("year", state.filters.year);
+      if (state.filters.mood !== "all") params.set("mood", state.filters.mood);
+
+      try {
+        const res = await fetch(`/api/public/memories?${params.toString()}`);
+        if (res.status === 403) {
+          showPasscodeGate();
+          return;
+        }
+        const data = await res.json();
+        state.memories = data.memories || [];
+        if (data.years) {
+          state.years = data.years;
+          populateYearSelect(data.years);
+        }
+        renderTimeline();
+      } catch (err) {
+        DiaryUtils.showToast("Không thể tải danh sách kỷ niệm.", "error");
+      } finally {
+        els.timelineSkeleton.classList.add("hidden");
+      }
+    }
+
+    function renderTimeline() {
+      const list = state.memories;
+      const hasFilter =
+        Boolean(state.filters.q) || state.filters.year !== "all" || state.filters.mood !== "all";
+      els.memoryCount.textContent = `${list.length} kỷ niệm`;
+
+      if (list.length === 0) {
+        els.timelineList.classList.add("hidden");
+        els.timelineEmpty.classList.remove("hidden");
+        els.resetFiltersBtn.classList.toggle("hidden", !hasFilter);
+        els.emptyDesc.textContent = hasFilter
+          ? "Không có kỷ niệm nào khớp với bộ lọc hiện tại. Thử xóa bộ lọc nhé."
+          : "Trang nhật ký đang chờ những khoảnh khắc đầu tiên được viết nên.";
+        lucide.createIcons();
+        return;
+      }
+
+      els.timelineEmpty.classList.add("hidden");
+      els.timelineList.classList.remove("hidden");
+
+      els.timelineCards.innerHTML = list
+        .map((m, idx) => {
+          const cover = m.cover_image_url || (m.media.find((x) => x.media_type === "image")?.media_url || "");
+          const videoCount = m.media.filter((x) => x.media_type === "video").length;
+          const imgCount = m.media.filter((x) => x.media_type === "image").length;
+          const excerpt = DiaryUtils.stripMarkdown(m.story);
+          const badges = [];
+          if (imgCount > 1) badges.push(`${imgCount} ảnh`);
+          if (videoCount > 0) badges.push(`${videoCount} video`);
+
+          return `
+          <div class="relative animate-fade-up" style="animation-delay:${Math.min(idx * 50, 250)}ms">
+            <!-- Desktop Timeline Dot -->
+            <span class="hidden md:flex absolute -left-[27px] top-7 w-3.5 h-3.5 rounded-full bg-[#FDFBF7] border-2 border-[#D9777F] items-center justify-center timeline-dot-pulse">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D9777F]"></span>
+            </span>
+
+            <article
+              data-id="${m.id}"
+              class="memory-card group cursor-pointer bg-white rounded-2xl border border-[#F0EAE1] hover:border-[#E2CFCB] shadow-[0_4px_20px_rgba(45,36,36,0.03)] hover:shadow-[0_12px_32px_rgba(45,36,36,0.07)] transition-all duration-300 overflow-hidden flex flex-col md:flex-row"
+            >
+              ${
+                cover
+                  ? `<div class="relative w-full md:w-72 lg:w-80 h-52 md:h-auto shrink-0 overflow-hidden bg-[#F5EFE6]">
+                      <img
+                        src="${DiaryUtils.escapeHtml(cover)}"
+                        alt="${DiaryUtils.escapeHtml(m.title)}"
+                        loading="lazy"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      ${
+                        badges.length
+                          ? `<span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#241A1A]/70 backdrop-blur-sm text-white text-[11px] font-medium">
+                              ${badges.join(" · ")}
+                            </span>`
+                          : ""
+                      }
+                    </div>`
+                  : `<div class="w-full md:w-56 h-40 md:h-auto shrink-0 bg-[#FBF0F1] flex items-center justify-center text-[#D9777F]/60">
+                      <i data-lucide="heart" class="w-10 h-10"></i>
+                    </div>`
+              }
+
+              <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5 text-xs text-[#7A6868] mb-2.5">
+                    <span class="inline-flex items-center gap-1 font-medium text-[#B84C57]">
+                      <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                      ${DiaryUtils.formatViDate(m.anniversary_date)}
+                    </span>
+                    ${DiaryUtils.moodBadgeHtml(m.mood, true)}
+                    ${
+                      m.location
+                        ? `<span class="inline-flex items-center gap-1 text-[#7A6868]">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#B99E9E]"></i>
+                            ${DiaryUtils.escapeHtml(m.location)}
+                          </span>`
+                        : ""
+                    }
+                  </div>
+
+                  <h3 class="font-serif-title text-xl sm:text-2xl font-semibold text-[#2D2424] group-hover:text-[#C45F68] transition-colors leading-snug">
+                    ${DiaryUtils.escapeHtml(m.title)}
+                  </h3>
+
+                  <p class="text-sm text-[#6B5A5A] mt-2.5 leading-relaxed line-clamp-2">
+                    ${DiaryUtils.escapeHtml(excerpt)}
+                  </p>
+                </div>
+
+                <div class="mt-4 pt-3.5 border-t border-[#F6F1EA] flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D9777F] group-hover:gap-2.5 transition-all">
+                    <span>Đọc trọn câu chuyện</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>`;
+        })
+        .join("");
+
+      els.timelineCards.querySelectorAll(".memory-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          navigateToMemory(card.dataset.id);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    async function openMemoryDetail(id, pushHistory = true) {
+      if (pushHistory) {
+        history.pushState({ view: "detail", id }, "", `/memories/${id}`);
+      }
+      els.timelineView.classList.add("hidden");
+      els.detailView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      els.detailContent.innerHTML = `
+        <div class="p-8 space-y-4 animate-pulse">
+          <div class="h-4 w-44 bg-[#F2ECE4] rounded"></div>
+          <div class="h-8 w-3/4 bg-[#F2ECE4] rounded"></div>
+          <div class="h-64 w-full bg-[#F2ECE4] rounded-2xl"></div>
+          <div class="h-4 w-full bg-[#F2ECE4] rounded"></div>
+          <div class="h-4 w-5/6 bg-[#F2ECE4] rounded"></div>
+        </div>`;
+
+      try {
+        const res = await fetch(`/api/public/memories/${id}`);
+        if (res.status === 403) {
+          showPasscodeGate();
+          return;
+        }
+        if (!res.ok) {
+          els.detailContent.innerHTML = `
+            <div class="p-10 text-center">
+              <h2 class="font-serif-title text-2xl font-semibold text-[#2D2424]">Không tìm thấy kỷ niệm này</h2>
+              <p class="text-sm text-[#7A6868] mt-2">Bài viết có thể đang ở chế độ bản nháp hoặc không tồn tại.</p>
+            </div>`;
+          return;
+        }
+        const m = await res.json();
+        renderDetailArticle(m);
+      } catch (err) {
+        DiaryUtils.showToast("Không thể tải chi tiết kỷ niệm.", "error");
+      }
+    }
+
+    function renderDetailArticle(m) {
+      const photos = (m.media || []).filter((x) => x.media_type === "image");
+      const videos = (m.media || []).filter((x) => x.media_type === "video");
+      state.lightboxImages = photos.map((p) => p.media_url);
+
+      const heroMedia = m.cover_image_url || (photos[0] ? photos[0].media_url : "");
+
+      els.detailContent.innerHTML = `
+        ${
+          heroMedia
+            ? `<div class="relative w-full max-h-[440px] overflow-hidden bg-[#F5EFE6] cursor-zoom-in" id="detail-hero-photo">
+                <img src="${DiaryUtils.escapeHtml(heroMedia)}" alt="${DiaryUtils.escapeHtml(m.title)}" class="w-full h-full max-h-[440px] object-cover" />
+              </div>`
+            : ""
+        }
+
+        <div class="p-6 sm:p-10">
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#7A6868] mb-4">
+            <span class="inline-flex items-center gap-1.5 font-medium text-[#B84C57]">
+              <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+              ${DiaryUtils.formatViDate(m.anniversary_date)}
+            </span>
+            ${DiaryUtils.moodBadgeHtml(m.mood)}
+            ${
+              m.location
+                ? `<span class="inline-flex items-center gap-1 text-[#7A6868]">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-[#B99E9E]"></i>
+                    ${DiaryUtils.escapeHtml(m.location)}
+                  </span>`
+                : ""
+            }
+          </div>
+
+          <h1 class="font-serif-title text-2xl sm:text-4xl font-semibold text-[#2D2424] leading-snug">
+            ${DiaryUtils.escapeHtml(m.title)}
+          </h1>
+
+          <div class="mt-6 pt-6 border-t border-[#F0EAE1] text-[15px] sm:text-base text-[#3D3131]">
+            ${DiaryUtils.renderStoryHtml(m.story)}
+          </div>
+
+          ${
+            photos.length > 0
+              ? `<section class="mt-9 pt-7 border-t border-[#F0EAE1]">
+                  <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-serif-title text-lg font-semibold text-[#2D2424] flex items-center gap-2">
+                      <i data-lucide="images" class="w-4 h-4 text-[#D9777F]"></i>
+                      <span>Album ảnh kỷ niệm (${photos.length})</span>
+                    </h2>
+                    <span class="text-xs text-[#9A8888]">Bấm vào ảnh để phóng to</span>
+                  </div>
+                  <div class="grid grid-cols-1 ${photos.length > 1 ? "sm:grid-cols-2" : ""} gap-3.5">
+                    ${photos
+                      .map(
+                        (p, i) => `
+                        <button type="button" data-photo-idx="${i}" class="gallery-thumb group relative rounded-2xl overflow-hidden border border-[#F0EAE1] bg-[#F5EFE6] aspect-[4/3] focus:outline-none">
+                          <img src="${DiaryUtils.escapeHtml(p.media_url)}" alt="Ảnh kỷ niệm ${i + 1}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          <span class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity w-9 h-9 rounded-full bg-white/90 text-[#2D2424] flex items-center justify-center shadow">
+                              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </span>
+                          </span>
+                        </button>`
+                      )
+                      .join("")}
+                  </div>
+                </section>`
+              : ""
+          }
+
+          ${
+            videos.length > 0
+              ? `<section class="mt-9 pt-7 border-t border-[#F0EAE1]">
+                  <h2 class="font-serif-title text-lg font-semibold text-[#2D2424] flex items-center gap-2 mb-4">
+                    <i data-lucide="film" class="w-4 h-4 text-[#D9777F]"></i>
+                    <span>Video kỷ niệm (${videos.length})</span>
+                  </h2>
+                  <div class="space-y-4">
+                    ${videos
+                      .map(
+                        (v) => `
+                        <div class="rounded-2xl overflow-hidden border border-[#F0EAE1] bg-[#1A1515]">
+                          <video controls playsinline preload="metadata" class="w-full max-h-[460px]">
+                            <source src="${DiaryUtils.escapeHtml(v.media_url)}" />
+                            Trình duyệt của bạn không hỗ trợ phát video.
+                          </video>
+                        </div>`
+                      )
+                      .join("")}
+                  </div>
+                </section>`
+              : ""
+          }
+        </div>
+      `;
+
+      const heroEl = document.getElementById("detail-hero-photo");
+      if (heroEl && photos.length > 0) {
+        const heroIdx = Math.max(0, state.lightboxImages.indexOf(heroMedia));
+        heroEl.addEventListener("click", () => openLightbox(heroIdx));
+      }
+
+      els.detailContent.querySelectorAll(".gallery-thumb").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openLightbox(parseInt(btn.dataset.photoIdx, 10) || 0);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function navigateToMemory(id) {
+      openMemoryDetail(id, true);
+    }
+
+    function showTimeline(pushHistory = true) {
+      if (pushHistory && window.location.pathname !== "/") {
+        history.pushState({ view: "timeline" }, "", "/");
+      }
+      els.detailView.classList.add("hidden");
+      els.passcodeGate.classList.add("hidden");
+      els.timelineView.classList.remove("hidden");
+      if (state.memories.length === 0) {
+        fetchMemories();
+      }
+    }
+
+    function showPasscodeGate() {
+      els.timelineView.classList.add("hidden");
+      els.detailView.classList.add("hidden");
+      els.passcodeGate.classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    // Lightbox controls
+    function openLightbox(idx) {
+      if (!state.lightboxImages.length) return;
+      state.lightboxIndex = idx;
+      updateLightbox();
+      els.lightbox.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      els.lightbox.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function updateLightbox() {
+      const total = state.lightboxImages.length;
+      els.lightboxImg.src = state.lightboxImages[state.lightboxIndex];
+      els.lightboxCounter.textContent = `${state.lightboxIndex + 1} / ${total}`;
+      els.lightboxPrev.classList.toggle("hidden", total <= 1);
+      els.lightboxNext.classList.toggle("hidden", total <= 1);
+    }
+
+    function stepLightbox(delta) {
+      const total = state.lightboxImages.length;
+      if (total <= 1) return;
+      state.lightboxIndex = (state.lightboxIndex + delta + total) % total;
+      updateLightbox();
+    }
+
+    document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+    els.lightboxPrev.addEventListener("click", () => stepLightbox(-1));
+    els.lightboxNext.addEventListener("click", () => stepLightbox(1));
+    els.lightbox.addEventListener("click", (e) => {
+      if (e.target === els.lightbox) closeLightbox();
+    });
+    els.lightbox.addEventListener("touchstart", (e) => {
+      state.touchStartX = e.changedTouches[0].screenX;
+    });
+    els.lightbox.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - state.touchStartX;
+      if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (els.lightbox.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    // Filter interactions
+    let searchTimer = null;
+    els.searchInput.addEventListener("input", () => {
+      const val = els.searchInput.value.trim();
+      els.clearSearch.classList.toggle("hidden", !val);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.filters.q = val;
+        fetchMemories();
+      }, 220);
+    });
+
+    els.clearSearch.addEventListener("click", () => {
+      els.searchInput.value = "";
+      els.clearSearch.classList.add("hidden");
+      state.filters.q = "";
+      fetchMemories();
+    });
+
+    els.yearFilter.addEventListener("change", () => {
+      state.filters.year = els.yearFilter.value;
+      fetchMemories();
+    });
+
+    els.resetFiltersBtn.addEventListener("click", () => {
+      state.filters = { q: "", year: "all", mood: "all" };
+      els.searchInput.value = "";
+      els.clearSearch.classList.add("hidden");
+      els.yearFilter.value = "all";
+      renderMoodPills();
+      fetchMemories();
+    });
+
+    document.getElementById("back-to-timeline").addEventListener("click", () => showTimeline(true));
+    document.getElementById("nav-home").addEventListener("click", (e) => {
+      e.preventDefault();
+      showTimeline(true);
+    });
+
+    els.passcodeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      els.passcodeError.classList.add("hidden");
+      const res = await fetch("/api/public/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: els.passcodeInput.value.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        els.passcodeError.textContent = data.error || "Mã PIN không đúng.";
+        els.passcodeError.classList.remove("hidden");
+        return;
+      }
+      els.passcodeInput.value = "";
+      await routeCurrentPath();
+    });
+
+    window.addEventListener("popstate", () => routeCurrentPath());
+
+    async function routeCurrentPath() {
+      const s = await loadSettings();
+      if (s.locked) {
+        showPasscodeGate();
+        return;
+      }
+      els.passcodeGate.classList.add("hidden");
+      const m = window.location.pathname.match(/^\/memories\/([a-zA-Z0-9_-]+)$/);
+      if (m) {
+        await openMemoryDetail(m[1], false);
+      } else {
+        showTimeline(false);
+        await fetchMemories();
+      }
+    }
+
+    renderMoodPills();
+    lucide.createIcons();
+    routeCurrentPath();
+
+    // Cute FX controls & interactions
+    const toggleFxBtn = document.getElementById("toggle-cute-fx");
+    const toggleFxLabel = document.getElementById("toggle-cute-label");
+    const toggleFxIcon = document.getElementById("toggle-cute-icon");
+
+    function syncFxToggleUi() {
+      const on = window.CuteFX && CuteFX.isEnabled();
+      toggleFxLabel.textContent = on ? "Hiệu ứng: Bật" : "Hiệu ứng: Tắt";
+      toggleFxIcon.textContent = on ? "🌸" : "💤";
+      toggleFxBtn.className = on
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF0F1] border border-[#F2D5D8] text-[#B84C57] hover:bg-[#F7E2E4] font-medium transition active:scale-95"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EAE1D6] text-[#8A7878] hover:text-[#5A4949] font-medium transition active:scale-95";
+    }
+
+    syncFxToggleUi();
+    toggleFxBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = CuteFX.toggle();
+      syncFxToggleUi();
+      if (on) {
+        const rect = toggleFxBtn.getBoundingClientRect();
+        CuteFX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
+      }
+    });
+
+    const heroLoveBtn = document.getElementById("hero-love-btn");
+    heroLoveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rect = heroLoveBtn.getBoundingClientRect();
+      CuteFX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+      DiaryUtils.showToast(CuteFX.randomQuote());
+    });
+
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    window.addEventListener("scroll", () => {
+      const show = window.scrollY > 360;
+      scrollTopBtn.classList.toggle("opacity-0", !show);
+      scrollTopBtn.classList.toggle("pointer-events-none", !show);
+    });
+    scrollTopBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
