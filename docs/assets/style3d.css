@@ -1,0 +1,493 @@
+/* ==========================================================================
+   LOVE DIARY 3D LOCAL EDITION — Living Scenes, 3D Depth & Kinetic Typography
+   ========================================================================== */
+
+:root {
+  --bg-page: #FDFBF7;
+  --bg-surface: rgba(255, 255, 255, 0.9);
+  --bg-surface-solid: #FFFFFF;
+  --bg-input: #FDFBF7;
+  --bg-header: rgba(253, 251, 247, 0.8);
+  --border-soft: #F0EAE1;
+  --border-hover: #E2C6C9;
+  --text-main: #2D2424;
+  --text-secondary: #5E4E4E;
+  --text-muted: #7F6D6D;
+  --accent: #D9777F;
+  --accent-strong: #C25E67;
+  --accent-soft: #FBF0F1;
+  --accent-border: #F2D5D8;
+  --card-shadow: 0 10px 30px -10px rgba(45, 36, 36, 0.08);
+  --card-shadow-hover: 0 24px 50px -14px rgba(180, 92, 102, 0.22);
+  --sheen-color: rgba(255, 232, 236, 0.55);
+  --backdrop-glow-1: rgba(217, 119, 127, 0.14);
+  --backdrop-glow-2: rgba(244, 212, 179, 0.22);
+}
+
+/* Scene 2: Starry Night (Đêm Sao Lãng Mạn) */
+html[data-scene="starry"] {
+  --bg-page: #120F18;
+  --bg-surface: rgba(29, 24, 39, 0.82);
+  --bg-surface-solid: #1E1828;
+  --bg-input: rgba(18, 15, 24, 0.78);
+  --bg-header: rgba(18, 15, 24, 0.76);
+  --border-soft: rgba(240, 200, 210, 0.14);
+  --border-hover: rgba(236, 143, 153, 0.45);
+  --text-main: #FAF1EB;
+  --text-secondary: #D9CBD2;
+  --text-muted: #A998A6;
+  --accent: #ED8F9A;
+  --accent-strong: #F5A3AC;
+  --accent-soft: rgba(237, 143, 154, 0.16);
+  --accent-border: rgba(237, 143, 154, 0.35);
+  --card-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: 0 26px 56px -12px rgba(237, 143, 154, 0.24);
+  --sheen-color: rgba(255, 210, 220, 0.22);
+  --backdrop-glow-1: rgba(237, 143, 154, 0.18);
+  --backdrop-glow-2: rgba(124, 96, 178, 0.22);
+}
+
+/* Scene 3: Rainy Old Quarter (Mưa Phố Cổ) */
+html[data-scene="rain"] {
+  --bg-page: #18161A;
+  --bg-surface: rgba(36, 31, 35, 0.84);
+  --bg-surface-solid: #252024;
+  --bg-input: rgba(22, 19, 23, 0.82);
+  --bg-header: rgba(24, 22, 26, 0.78);
+  --border-soft: rgba(242, 202, 162, 0.15);
+  --border-hover: rgba(235, 169, 128, 0.45);
+  --text-main: #F8EFE6;
+  --text-secondary: #D6C7BC;
+  --text-muted: #A8968B;
+  --accent: #E69A7B;
+  --accent-strong: #F0AC90;
+  --accent-soft: rgba(230, 154, 123, 0.16);
+  --accent-border: rgba(230, 154, 123, 0.35);
+  --card-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.52);
+  --card-shadow-hover: 0 26px 56px -12px rgba(230, 154, 123, 0.24);
+  --sheen-color: rgba(255, 223, 190, 0.2);
+  --backdrop-glow-1: rgba(230, 154, 123, 0.18);
+  --backdrop-glow-2: rgba(108, 128, 156, 0.2);
+}
+
+/* Scene 4: Morning Mist Da Lat (Nắng Sớm Đà Lạt) */
+html[data-scene="mist"] {
+  --bg-page: #F5F8F4;
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-surface-solid: #FFFFFF;
+  --bg-input: #F6F9F5;
+  --bg-header: rgba(245, 248, 244, 0.82);
+  --border-soft: #E2EAE2;
+  --border-hover: #C2D7C6;
+  --text-main: #23302A;
+  --text-secondary: #485B52;
+  --text-muted: #6C8076;
+  --accent: #D67A72;
+  --accent-strong: #C0635B;
+  --accent-soft: #FBF0EE;
+  --accent-border: #F1D3CE;
+  --card-shadow: 0 10px 30px -10px rgba(35, 48, 42, 0.08);
+  --card-shadow-hover: 0 24px 50px -14px rgba(108, 152, 125, 0.22);
+  --sheen-color: rgba(255, 245, 220, 0.55);
+  --backdrop-glow-1: rgba(164, 206, 178, 0.22);
+  --backdrop-glow-2: rgba(246, 214, 168, 0.24);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.65s ease, color 0.5s ease;
+  overflow-x: hidden;
+}
+
+.font-serif-title {
+  font-family: 'Lora', serif;
+}
+
+/* Theme-aware Surface Helpers */
+.theme-header {
+  background: var(--bg-header);
+  border-color: var(--border-soft);
+  transition: background-color 0.6s ease, border-color 0.6s ease;
+}
+
+.theme-card {
+  background: var(--bg-surface);
+  border-color: var(--border-soft);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background-color 0.5s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.theme-input {
+  background: var(--bg-input);
+  border-color: var(--border-soft);
+  color: var(--text-main);
+  transition: background-color 0.4s ease, border-color 0.3s ease, color 0.4s ease;
+}
+.theme-input::placeholder {
+  color: var(--text-muted);
+}
+.theme-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.theme-text-main { color: var(--text-main); }
+.theme-text-secondary { color: var(--text-secondary); }
+.theme-text-muted { color: var(--text-muted); }
+.theme-accent { color: var(--accent); }
+.theme-border { border-color: var(--border-soft); }
+
+/* Ambient Radial Backdrop Orbs (slow breathing parallax) */
+.ambient-orb-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  will-change: transform;
+  transition: background 0.8s ease;
+}
+.ambient-orb-1 {
+  width: 44vw;
+  height: 44vw;
+  max-width: 560px;
+  max-height: 560px;
+  top: -12%;
+  right: -8%;
+  background: radial-gradient(circle, var(--backdrop-glow-1), transparent 70%);
+  animation: orbDriftA 16s ease-in-out infinite alternate;
+}
+.ambient-orb-2 {
+  width: 48vw;
+  height: 48vw;
+  max-width: 620px;
+  max-height: 620px;
+  bottom: -14%;
+  left: -10%;
+  background: radial-gradient(circle, var(--backdrop-glow-2), transparent 70%);
+  animation: orbDriftB 20s ease-in-out infinite alternate;
+}
+
+@keyframes orbDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-40px, 32px, 0) scale(1.12); }
+}
+@keyframes orbDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(42px, -36px, 0) scale(0.95); }
+}
+
+/* Scroll Progress Ribbon */
+#scroll-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+#scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #E8A2A8, var(--accent), #F3C39C);
+  box-shadow: 0 0 12px var(--accent);
+  border-radius: 0 99px 99px 0;
+  transition: width 0.08s linear;
+}
+
+/* ==========================================================================
+   TRUE 3D HERO STAGE
+   ========================================================================== */
+.hero-stage {
+  perspective: 1300px;
+  perspective-origin: 50% 50%;
+}
+
+.hero-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  border-radius: 1.75rem;
+  box-shadow: 0 26px 65px -20px rgba(24, 14, 18, 0.35), 0 0 0 1px var(--border-soft);
+}
+
+.hero-bg-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  transform: translateZ(0px);
+}
+
+.hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.1) translate3d(var(--bg-px, 0px), var(--bg-py, 0px), 0);
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.hero-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 240, 242, 0.22),
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.hero-3d-card.is-tilting .hero-glare {
+  opacity: 1;
+}
+
+.hero-layer-mid {
+  transform: translateZ(34px);
+  transform-style: preserve-3d;
+}
+
+.hero-layer-front {
+  transform: translateZ(56px);
+  transform-style: preserve-3d;
+}
+
+/* 3D Glass Day Counter Card */
+.day-counter-3d {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 232, 236, 0.08));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: gentleFloat3d 4.4s ease-in-out infinite;
+}
+@keyframes gentleFloat3d {
+  0%, 100% { transform: translateZ(56px) translateY(0px); }
+  50% { transform: translateZ(64px) translateY(-6px); }
+}
+
+/* ==========================================================================
+   KINETIC & EXPRESSIVE TYPOGRAPHY
+   ========================================================================== */
+.shimmer-title {
+  color: #FFFDFB;
+  animation: titleGlowPulse 4.5s ease-in-out infinite;
+}
+@keyframes titleGlowPulse {
+  0%, 100% {
+    text-shadow: 0 4px 22px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 210, 218, 0.25);
+  }
+  50% {
+    text-shadow: 0 4px 26px rgba(0, 0, 0, 0.35), 0 0 32px rgba(255, 206, 214, 0.65);
+  }
+}
+
+.kinetic-char {
+  display: inline-block;
+  color: #FFFDFB;
+  opacity: 0;
+  transform: translateY(18px) rotateX(-38deg) scale(0.92);
+  filter: blur(5px);
+  animation: charSpringIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.kinetic-char.is-space {
+  width: 0.28em;
+}
+@keyframes charSpringIn {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.blur-reveal {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(10px);
+  animation: blurRevealIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+@keyframes blurRevealIn {
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px);
+  }
+}
+
+/* Animated Underline Sweep on Memory Titles */
+.title-sweep {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 2px;
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+.memory-card:hover .title-sweep {
+  background-size: 100% 2px;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   3D TILT MEMORY CARDS & SCROLL REVEAL
+   ========================================================================== */
+.reveal-3d {
+  opacity: 0;
+  transform: perspective(1000px) translateY(34px) rotateX(8deg) scale(0.97);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-3d.is-visible {
+  opacity: 1;
+  transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
+}
+
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.tilt-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--cx, 50%) var(--cy, 50%),
+    var(--sheen-color),
+    transparent 65%
+  );
+  transition: opacity 0.3s ease;
+}
+.tilt-card:hover .card-sheen {
+  opacity: 1;
+}
+
+.tilt-photo-wrap {
+  transform: translateZ(18px);
+}
+.tilt-body-wrap {
+  transform: translateZ(24px);
+}
+
+/* Animated Timeline Spine & Glowing Dots */
+#timeline-spine-fill {
+  height: 0%;
+  background: linear-gradient(180deg, var(--accent), #F3C39C);
+  box-shadow: 0 0 12px var(--accent);
+  transition: height 0.16s ease-out;
+}
+
+@keyframes softPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(217, 119, 127, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(217, 119, 127, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 119, 127, 0); }
+}
+.timeline-dot-pulse {
+  animation: softPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.22); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.14); }
+  70% { transform: scale(1); }
+}
+.animate-heartbeat {
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+
+/* Magnetic Button Smooth Reset */
+.magnetic-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+/* Custom Trailing Cursor Halo (Desktop Pointer Only) */
+#cursor-halo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle, var(--accent-soft), transparent 72%);
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(1);
+  transition: width 0.22s ease, height 0.22s ease, opacity 0.25s ease, border-color 0.3s ease;
+  mix-blend-mode: normal;
+}
+#cursor-halo.is-active {
+  opacity: 0.85;
+}
+#cursor-halo.is-hovering {
+  width: 48px;
+  height: 48px;
+  border-color: var(--accent);
+  background: radial-gradient(circle, rgba(217, 119, 127, 0.18), transparent 70%);
+}
+@media (hover: none), (pointer: coarse) {
+  #cursor-halo { display: none !important; }
+}
+
+/* Lightbox 3D Spring Entrance */
+#lightbox-stage {
+  perspective: 1200px;
+}
+#lightbox-img {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  will-change: transform;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

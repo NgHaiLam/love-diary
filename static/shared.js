@@ -136,8 +136,8 @@ window.DiaryUtils = {
         const isList = lines.every((l) => l.trim().startsWith("- "));
         const formatInline = (s) =>
           s
-            .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#2D2424]">$1</strong>')
-            .replace(/\*(.+?)\*/g, '<em class="italic text-[#5A4949]">$1</em>');
+            .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold" style="color:var(--text-main)">$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em class="italic opacity-90">$1</em>');
 
         if (isList) {
           const items = lines
@@ -155,18 +155,17 @@ window.DiaryUtils = {
     if (!container) {
       container = document.createElement("div");
       container.id = "diary-toast-container";
-      container.className = "fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm";
+      container.className = "fixed top-20 right-5 z-[100] flex flex-col gap-2 max-w-sm";
       document.body.appendChild(container);
     }
     const toast = document.createElement("div");
     const isErr = type === "error";
-    toast.className = `px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${
-      isErr
-        ? "bg-[#FFF5F5] border-[#F2C6C9] text-[#A83843]"
-        : "bg-white border-[#F0EAE1] text-[#2D2424]"
-    }`;
+    toast.className = `px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 backdrop-blur-md`;
+    toast.style.background = isErr ? "#FFF5F5" : "var(--bg-surface-solid, #FFFFFF)";
+    toast.style.borderColor = isErr ? "#F2C6C9" : "var(--border-soft, #F0EAE1)";
+    toast.style.color = isErr ? "#A83843" : "var(--text-main, #2D2424)";
     toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${
-      isErr ? "#D9535F" : "#D9777F"
+      isErr ? "#D9535F" : "var(--accent, #D9777F)"
     }"></span><span>${this.escapeHtml(message)}</span>`;
     container.appendChild(toast);
     requestAnimationFrame(() => {
