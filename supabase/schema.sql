@@ -48,7 +48,11 @@ CREATE TABLE IF NOT EXISTS memory_media (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- 4. Bật Row Level Security (RLS)
+-- 4. Cấp quyền truy cập bảng cho role anon (chỉ đọc) & authenticated (Admin) + Bật Row Level Security (RLS)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON TABLE public.site_settings, public.memories, public.memory_media TO anon;
+GRANT ALL ON TABLE public.site_settings, public.memories, public.memory_media TO authenticated;
+
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memory_media ENABLE ROW LEVEL SECURITY;
